@@ -164,7 +164,9 @@ MSIM.audio = (function () {
 
     // carga: acelerando com marcha acoplada soa cheio; freio-motor soa fechado
     const load = s.running ? (0.32 + 0.68 * s.throttle) : 0.25;
-    const vol = audible ? MSIM.util.clamp(0.16 + s.rpm / 9000, 0, 1) * (s.running || s.cranking ? 1 : MSIM.util.clamp(s.rpm / 900, 0, 1)) : 0;
+    // motor desligado sendo arrastado pelas rodas: só um giro mecânico fraco
+    const alive = (s.running || s.cranking) ? 1 : 0.22 * MSIM.util.clamp(s.rpm / 1500, 0, 1);
+    const vol = audible ? MSIM.util.clamp(0.16 + s.rpm / 9000, 0, 1) * alive : 0;
 
     e.out.gain.setTargetAtTime(vol * 0.9, t, 0.03);
     e.lp.frequency.setTargetAtTime(260 + s.rpm * 0.55 + s.throttle * 2600, t, 0.05);
@@ -193,7 +195,7 @@ MSIM.audio = (function () {
     }
 
     updateWind(s, t);
-    updateSkid(s, t);
+    updateSkid(s, t, dt);
   }
 
   function pop() {
@@ -224,8 +226,10 @@ MSIM.audio = (function () {
   }
   function updateWind(s, t) {
     const v = Math.abs(s.speed);
-    wind.lp.frequency.setTargetAtTime(140 + v * 14, t, 0.2);
-    wind.g.gain.setTargetAtTime(Math.min(v / 65, 1) * 0.20, t, 0.2);
+    wind.lp.frequency.setTargetAtTime(140 + v * 20, t, 0.2);
+    // cresce de forma não linear: a 250+ km/h o vento domina de verdade
+    const k = Math.min(v / 62, 1.15);
+    wind.g.gain.setTargetAtTime(k * k * 0.34, t, 0.2);
   }
 
   let skid;
@@ -243,9 +247,13 @@ MSIM.audio = (function () {
     n.start();
     skid = { g };
   }
-  function updateSkid(s, t) {
-    const active = (s.skidding ? 0.30 : 0) + (s.wheelspin ? 0.16 : 0);
-    skid.g.gain.setTargetAtTime(active, t, active ? 0.03 : 0.12);
+  let absPhase = 0;
+  function updateSkid(s, t, dt) {
+    // frenagem forte: o ABS pulsa (chirps curtos), não é cantada contínua
+    absPhase += (dt || 0.016) * 9;
+    const absPulse = Math.sin(absPhase * Math.PI * 2) > 0.1 ? 1 : 0.12;
+    const active = (s.skidding ? 0.22 * absPulse : 0) + (s.wheelspin ? 0.16 : 0);
+    skid.g.gain.setTargetAtTime(active, t, active ? 0.02 : 0.12);
   }
 
   /* ---------------- eventos pontuais ---------------- */
@@ -404,8 +412,14 @@ MSIM.audio = (function () {
     thump(85, 0.25, 0.35);
   }
 
+  function setPaused(on) {
+    if (!ctx) return;
+    if (on && ctx.state === 'running') ctx.suspend();
+    else if (!on && ctx.state === 'suspended') ctx.resume();
+  }
+
   return {
-    init, update,
+    init, update, setPaused,
     startCrank, stopCrank, catchFx,
     clunk, setGrind, stallFx, blowFx, setHorn,
     get ready() { return !!ctx; },

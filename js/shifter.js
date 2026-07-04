@@ -19,7 +19,6 @@ MSIM.shifter = (function () {
   const svg = document.getElementById('shifter-svg');
 
   // geometria da gate (unidades) -> tela (px do viewBox 260x320)
-  const COLS = [-1, 0, 1, 2];
   const REST = { x: 1, y: 0 };          // mola centra na coluna 3/4
   const BX = 130, BY = 236;             // base da alavanca (pivô, sob a coifa)
   const KH = 92;                        // altura da manopla acima da base
@@ -33,7 +32,6 @@ MSIM.shifter = (function () {
   let grabOff = { x: 0, y: 0 };
   let engaged = 0;                      // marcha atualmente engatada
   let grinding = false;
-  let unitScale = 1;                    // px reais por px do viewBox
 
   function gearAt(col, dir) {
     if (col === -1) return dir < 0 ? -1 : 0;
@@ -150,28 +148,35 @@ MSIM.shifter = (function () {
 
   /* ---------- restrições da gate ---------- */
 
+  // Gate rígida em H: ou você está numa PERNA (movimento só vertical, coluna
+  // travada) ou está no CORREDOR do neutro (movimento só lateral, com folga
+  // mínima). A perna só abre quando a alavanca está alinhada com a coluna.
+  // Diagonais são fisicamente impossíveis, como num câmbio de verdade.
+  const RAIL = 0.13;       // folga vertical dentro do corredor
+  const CAPTURE = 0.16;    // alinhamento necessário para entrar na perna
+
   function constrain(dx, dy) {
-    let x = clamp(dx, -1.5, 2.3);
-
-    // trava da ré: exige empurrar bem além (mola lateral resiste)
-    if (x < -0.3) x = -0.3 + (x + 0.3) * 0.62;
-
-    let col = COLS.reduce((b, c) => (Math.abs(x - c) < Math.abs(x - b) ? c : b), 0);
-    const dxc = Math.abs(x - col);
-
-    // funil: y só abre perto do centro da coluna
-    let yOpen = dxc < 0.3 ? 1 : Math.max(0, (0.55 - dxc)) * 0.35;
-    let yMin = -yOpen, yMax = yOpen;
-    if (col === -1) yMax = 0.06;                    // ré só para frente
-
-    let y = clamp(dy, yMin, yMax);
-
-    // paredes do slot: dentro da perna, x converge para a coluna
-    if (Math.abs(y) > 0.3) {
-      const t = clamp((Math.abs(y) - 0.3) / 0.18, 0, 1);
-      x = x + (col - x) * t;
+    // dentro de uma perna? (decidido pela posição ATUAL da alavanca)
+    if (Math.abs(pos.y) > RAIL + 0.02) {
+      const col = Math.round(clamp(pos.x, -1, 2));
+      const yMax = col === -1 ? RAIL : 1;      // ré não tem perna para baixo
+      return { x: col, y: clamp(dy, -1, yMax), col };
     }
 
+    // no corredor do neutro
+    let x = clamp(dx, -1.5, 2.3);
+    if (x < -0.3) x = -0.3 + (x + 0.3) * 0.62; // trava da ré: mola resiste
+    const col = Math.round(clamp(x, -1, 2));
+    const dxc = Math.abs(x - col);
+
+    let y;
+    if (dxc < CAPTURE) {
+      const yMax = col === -1 ? 0.04 : 1;
+      y = clamp(dy, -1, yMax);
+      if (Math.abs(y) > RAIL) x = col;         // entrou na perna: alinha exato
+    } else {
+      y = clamp(dy, -RAIL, RAIL);              // desalinhado: só desliza no corredor
+    }
     return { x, y, col };
   }
 
@@ -202,9 +207,11 @@ MSIM.shifter = (function () {
   /* ---------- ponteiro ---------- */
 
   function svgPoint(ev) {
-    const r = svg.getBoundingClientRect();
-    unitScale = r.width / 260;
-    return { x: (ev.clientX - r.left) / unitScale, y: (ev.clientY - r.top) / (r.height / 320) };
+    // usa a matriz real do SVG: imune a letterbox/aspecto da janela
+    const m = svg.getScreenCTM();
+    if (!m) return { x: BX, y: BY };
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
   }
 
   svg.addEventListener('pointerdown', (ev) => {
@@ -361,5 +368,10 @@ MSIM.shifter = (function () {
 
   draw();
 
-  return { tick, forceNeutral, get engaged() { return engaged; }, get grinding() { return grinding; } };
+  return {
+    tick, forceNeutral,
+    get engaged() { return engaged; },
+    get grinding() { return grinding; },
+    get pos() { return { x: pos.x, y: pos.y }; },
+  };
 })();
