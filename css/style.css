@@ -1,0 +1,228 @@
+/* ===== Mustang GT — Simulador de Câmbio Manual ===== */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#scene { position: fixed; inset: 0; }
+
+#road { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---- estrutura da cabine ---- */
+
+#roofline {
+  position: absolute; top: 0; left: 0; right: 0; height: 9vh;
+  background: linear-gradient(180deg, #05060a 0%, #0a0d14 55%, rgba(10,13,20,0) 100%);
+  z-index: 5;
+}
+#roofline::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 6.4vh; height: 1.4vh;
+  background: linear-gradient(180deg, #11141c, rgba(17,20,28,0));
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+#pillar-left, #pillar-right {
+  position: absolute; top: 0; bottom: 32vh; width: 13vw; z-index: 5;
+  pointer-events: none;
+}
+#pillar-left {
+  left: -6.5vw;
+  background: linear-gradient(100deg, #07080d 55%, #101420 72%, rgba(10,13,20,0) 78%);
+  transform: skewX(9deg);
+}
+#pillar-right {
+  right: -6.5vw;
+  background: linear-gradient(260deg, #07080d 55%, #101420 72%, rgba(10,13,20,0) 78%);
+  transform: skewX(-9deg);
+}
+
+#mirror {
+  position: absolute; top: 4.6vh; left: 50%; transform: translateX(-50%);
+  width: 15vw; height: 4.6vh; min-width: 130px; z-index: 6;
+  background: linear-gradient(180deg, #171b25 0%, #0b0e15 60%, #05060a 100%);
+  border-radius: 8px 8px 14px 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.6), inset 0 -2vh 2vh rgba(50,70,110,.25);
+  border: 1px solid #1b2130;
+}
+
+/* ---- painel ---- */
+
+#dash {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 38vh; z-index: 8;
+  background:
+    radial-gradient(120% 90% at 50% 120%, #171a22 0%, #101219 45%, #0a0c11 78%, #060709 100%);
+  border-top: 2px solid #232837;
+  box-shadow: 0 -14px 40px rgba(0,0,0,.75);
+}
+#dash::before { /* linha costurada superior */
+  content: ""; position: absolute; top: 8px; left: 3%; right: 3%; height: 0;
+  border-top: 2px dashed rgba(150,110,70,.35);
+}
+#dash-top { /* aba superior do painel curvada */
+  position: absolute; top: -3vh; left: -2vw; right: -2vw; height: 6.5vh;
+  background: radial-gradient(140% 200% at 50% 130%, #14161e 55%, #0a0c11 80%);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -6px 22px rgba(0,0,0,.8), inset 0 3px 4px rgba(90,110,150,.12);
+}
+
+#cluster-hood {
+  position: absolute; left: 6vw; top: -6vh; width: 34vw; height: 9.5vh; min-width: 380px;
+  background: radial-gradient(120% 190% at 50% 135%, #101219 55%, #07080c 85%);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -5px 16px rgba(0,0,0,.7), inset 0 4px 6px rgba(100,120,160,.10);
+}
+
+#cluster {
+  position: absolute; left: 6.5vw; top: -3.5vh; width: 33vw; min-width: 370px; height: 30vh;
+  z-index: 9;
+}
+#cluster svg { width: 100%; height: 100%; overflow: visible; }
+
+/* ---- console central / multimídia ---- */
+
+#center-stack {
+  position: absolute; left: 44vw; top: 1.5vh; width: 17vw; min-width: 210px; z-index: 9;
+}
+#ics {
+  background: linear-gradient(180deg, #0a0f16, #060a10);
+  border: 2px solid #1d2432; border-radius: 8px;
+  padding: 10px 12px 12px;
+  box-shadow: inset 0 0 24px rgba(20,50,100,.25), 0 6px 18px rgba(0,0,0,.6);
+  text-align: center;
+}
+#ics-clock { color: #cfe2ff; font-size: 1.5vw; letter-spacing: 2px; font-weight: 300; }
+#ics-title { color: #4a90d9; font-size: .62vw; letter-spacing: 3px; margin: 4px 0 9px; min-font-size: 9px; }
+#btn-settings {
+  width: 100%;
+  background: linear-gradient(180deg, #16202f, #0d1420);
+  color: #9fc3ef; border: 1px solid #2a3a55; border-radius: 5px;
+  font-size: .75vw; letter-spacing: 2px; padding: 7px 0; cursor: pointer;
+}
+#btn-settings:hover { background: linear-gradient(180deg, #1d2a3f, #12203a); color: #cfe4ff; }
+#vents { display: flex; gap: 8%; justify-content: center; margin-top: 1.2vh; }
+#vents span {
+  width: 42%; height: 3.4vh; border-radius: 6px;
+  background:
+    repeating-linear-gradient(180deg, #1a1e28 0 4px, #06070a 4px 9px);
+  border: 1px solid #232937; box-shadow: inset 0 2px 6px #000;
+}
+
+/* ---- volante ---- */
+
+#wheel-wrap {
+  position: absolute; left: 8vw; bottom: -26vh; width: 30vw; min-width: 340px; z-index: 12;
+  pointer-events: none;
+  filter: drop-shadow(0 -6px 24px rgba(0,0,0,.75));
+}
+#wheel { width: 100%; }
+
+/* ---- área do câmbio ---- */
+
+#console-area {
+  position: absolute; right: 6vw; bottom: 0; width: 24vw; min-width: 300px; height: 40vh;
+  z-index: 14;
+}
+#shifter-svg { width: 100%; height: 100%; overflow: visible; touch-action: none; }
+#shifter-svg .knob-grab { cursor: grab; }
+#shifter-svg .knob-grab.grabbing { cursor: grabbing; }
+
+/* ---- efeitos ---- */
+
+#vignette {
+  position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  background: radial-gradient(120% 95% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%);
+}
+
+#smoke {
+  position: absolute; inset: 0; z-index: 19; pointer-events: none; opacity: 0;
+  background: radial-gradient(60% 45% at 30% 62%, rgba(90,90,95,.85) 0%, rgba(60,60,65,.35) 55%, rgba(0,0,0,0) 75%);
+  transition: opacity 1.6s ease;
+}
+#smoke.on { opacity: 1; }
+
+/* ---- overlay inicial ---- */
+
+#boot {
+  position: fixed; inset: 0; z-index: 60;
+  background: radial-gradient(90% 90% at 50% 30%, #12151d 0%, #05060a 70%);
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .8s ease;
+}
+#boot.off { opacity: 0; pointer-events: none; }
+#boot-card { text-align: center; color: #dfe6f2; max-width: 640px; padding: 24px; }
+.boot-logo {
+  font-size: 54px; letter-spacing: 14px; font-weight: 200; color: #f0f3f8;
+  text-shadow: 0 0 30px rgba(70,120,220,.35);
+}
+.boot-sub { color: #7f8ba1; letter-spacing: 5px; font-size: 13px; margin: 10px 0 26px; }
+.boot-keys {
+  display: inline-grid; grid-template-columns: auto auto; gap: 7px 18px;
+  text-align: left; font-size: 14px; color: #aeb9cc; margin-bottom: 24px;
+}
+.boot-keys kbd {
+  background: #1a2030; border: 1px solid #35415c; border-bottom-width: 3px;
+  border-radius: 5px; padding: 2px 10px; color: #e8eefb; font-family: inherit; font-size: 13px;
+  min-width: 34px; display: inline-block; text-align: center;
+}
+.boot-steps { font-size: 13px; color: #8b96ab; margin-bottom: 30px; line-height: 1.7; }
+.boot-steps b { color: #d8e2f5; }
+#boot-enter {
+  background: linear-gradient(180deg, #2557a8, #173a75);
+  color: #fff; border: 1px solid #3d6fc4; border-radius: 8px;
+  font-size: 17px; letter-spacing: 3px; padding: 14px 46px; cursor: pointer;
+  box-shadow: 0 8px 30px rgba(40,90,200,.35);
+}
+#boot-enter:hover { background: linear-gradient(180deg, #2d66c4, #1c4489); }
+
+/* ---- tela de configurações ---- */
+
+#settings {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(0,0,0,.55); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center;
+}
+#settings.hidden { display: none; }
+#settings-panel {
+  width: 560px; max-width: 94vw;
+  background: linear-gradient(180deg, #0c121c, #070b12);
+  border: 2px solid #1f2a3e; border-radius: 12px;
+  box-shadow: 0 0 0 6px #05070b, 0 24px 70px rgba(0,0,0,.8), inset 0 0 40px rgba(25,60,120,.15);
+  padding: 18px 22px 20px;
+  color: #d7e2f4;
+}
+.set-header { display: flex; justify-content: space-between; align-items: center; }
+.set-brand { color: #4a90d9; letter-spacing: 4px; font-size: 13px; }
+#set-close {
+  background: none; border: 1px solid #2a3a55; color: #9fb4d6; border-radius: 5px;
+  width: 30px; height: 30px; cursor: pointer; font-size: 14px;
+}
+#set-close:hover { background: #16233a; }
+.set-sub { font-size: 11px; color: #6d7c96; letter-spacing: 1px; margin: 10px 0 14px; }
+.set-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 12px; border-radius: 7px; margin-bottom: 6px;
+  background: rgba(20,30,48,.45); border: 1px solid #182338;
+}
+.set-label { font-size: 14px; color: #c4d2e8; }
+.bind-key {
+  background: #182238; border: 1px solid #35486e; border-bottom-width: 3px;
+  color: #eaf1ff; border-radius: 6px; padding: 5px 16px; min-width: 90px;
+  font-size: 13px; cursor: pointer; text-align: center; letter-spacing: 1px;
+}
+.bind-key:hover { background: #203050; }
+.bind-key.listening { background: #7a4310; border-color: #c07830; color: #ffe2b8; }
+.set-vol input { width: 240px; accent-color: #4a90d9; }
+.set-footer { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+#set-defaults {
+  background: none; border: 1px solid #2a3a55; color: #9fb4d6;
+  border-radius: 6px; padding: 7px 14px; cursor: pointer; font-size: 12px;
+}
+#set-defaults:hover { background: #16233a; }
+.set-hint { font-size: 11px; color: #5f6d85; }

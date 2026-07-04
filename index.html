@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mustang GT — Simulador de Câmbio Manual</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="scene">
+  <canvas id="road"></canvas>
+
+  <!-- estrutura da cabine -->
+  <div id="roofline"></div>
+  <div id="pillar-left"></div>
+  <div id="pillar-right"></div>
+  <div id="mirror"></div>
+
+  <div id="dash">
+    <div id="dash-top"></div>
+    <div id="cluster-hood"></div>
+    <div id="cluster"></div>
+    <div id="center-stack">
+      <div id="ics">
+        <div id="ics-clock">--:--</div>
+        <div id="ics-title">SYNC&nbsp;· MUSTANG GT</div>
+        <button id="btn-settings" title="Configurações de controles">⚙ CONTROLES</button>
+      </div>
+      <div id="vents"><span></span><span></span></div>
+    </div>
+  </div>
+
+  <div id="wheel-wrap"><svg id="wheel" viewBox="0 0 500 500"></svg></div>
+
+  <div id="console-area">
+    <svg id="shifter-svg" viewBox="0 0 260 320"></svg>
+  </div>
+
+  <div id="vignette"></div>
+  <div id="smoke"></div>
+</div>
+
+<!-- tela de configuração (estilo central multimídia) -->
+<div id="settings" class="hidden">
+  <div id="settings-panel">
+    <div class="set-header">
+      <span class="set-brand">SYNC · CONFIGURAÇÕES</span>
+      <button id="set-close">✕</button>
+    </div>
+    <div class="set-sub">CONTROLES DO VEÍCULO — clique em uma tecla para alterá-la</div>
+    <div id="bind-rows"></div>
+    <div class="set-row set-vol">
+      <span class="set-label">Volume</span>
+      <input type="range" id="vol" min="0" max="100" value="80">
+    </div>
+    <div class="set-footer">
+      <button id="set-defaults">Restaurar padrão</button>
+      <span class="set-hint">O câmbio é operado com o mouse: clique na manopla, segure e arraste.</span>
+    </div>
+  </div>
+</div>
+
+<!-- overlay inicial (gesto exigido pelo navegador para liberar áudio) -->
+<div id="boot">
+  <div id="boot-card">
+    <div class="boot-logo">MUSTANG&nbsp;GT</div>
+    <div class="boot-sub">5.0 V8 · CÂMBIO MANUAL DE 6 MARCHAS</div>
+    <div class="boot-keys" id="boot-keys"></div>
+    <div class="boot-steps">
+      1. Pise na <b>embreagem</b> &nbsp;·&nbsp; 2. Dê a <b>partida</b> &nbsp;·&nbsp; 3. Engate a <b>1ª</b> com o mouse e solte a embreagem devagar acelerando
+    </div>
+    <button id="boot-enter">ENTRAR NO CARRO</button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/shifter.js"></script>
+<script src="js/road.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
