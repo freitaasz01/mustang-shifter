@@ -1,10 +1,10 @@
-/* Câmbio manual em H (padrão Getrag MT82 do Mustang):
+/* Câmbio manual em H de 6 marchas (padrão igual ao gravado na manopla):
  *
- *      R   1   3   5
+ *      1   3   5
+ *      |   |   |
+ *      +---+---+---+   <- corredor do neutro (mola centra entre 3ª e 4ª)
  *      |   |   |   |
- *      ----+---+----   <- corredor do neutro (mola centra entre 3ª e 4ª)
- *          |   |   |
- *          2   4   6
+ *      2   4   6   R   <- ré: empurre firme à direita (trava) e para baixo
  *
  * A alavanca é agarrada com o mouse (clique e segure na manopla) e arrastada
  * pelas gates com paredes, funil de entrada, mola de retorno ao neutro,
@@ -24,7 +24,7 @@ MSIM.shifter = (function () {
   const KH = 92;                        // altura da manopla acima da base
   const SX = 37;                        // px por coluna
   const SY = 50;                        // px por unidade de y
-  const GX0 = 0.5;                      // coluna que fica no centro visual
+  const GX0 = 1.5;                      // centro visual do padrão (cols 0..3)
 
   const pos = { x: REST.x, y: 0 };      // posição atual (contínua)
   const vel = { x: 0, y: 0 };           // para a mola com peso
@@ -34,7 +34,7 @@ MSIM.shifter = (function () {
   let grinding = false;
 
   function gearAt(col, dir) {
-    if (col === -1) return dir < 0 ? -1 : 0;
+    if (col === 3) return dir > 0 ? -1 : 0;   // ré: coluna extra à direita, para baixo
     const table = { 0: [1, 2], 1: [3, 4], 2: [5, 6] };
     return dir < 0 ? table[col][0] : table[col][1];
   }
@@ -121,21 +121,20 @@ MSIM.shifter = (function () {
   <g id="sh-knob" class="knob-grab">
     <ellipse cx="0" cy="7" rx="32" ry="36" fill="url(#g-knob)"/>
     <ellipse cx="0" cy="-15" rx="25" ry="14" fill="url(#g-knobtop)" stroke="#3a3f49" stroke-width="1"/>
-    <!-- gravação do padrão de marchas -->
+    <!-- gravação do padrão de marchas (idêntico à gate real do simulador) -->
     <g stroke="#c8cdd8" stroke-width="1.1" fill="#c8cdd8" font-family="Arial" font-size="6.4" text-anchor="middle" opacity="0.9" transform="translate(0,-2) scale(1.18)">
-      <line x1="-12" y1="-13" x2="12" y2="-13"/>
-      <line x1="-12" y1="-17.5" x2="-12" y2="-8.5"/>
-      <line x1="-4"  y1="-17.5" x2="-4"  y2="-8.5"/>
-      <line x1="4"   y1="-17.5" x2="4"   y2="-8.5"/>
-      <line x1="12"  y1="-17.5" x2="12"  y2="-9.5"/>
-      <text x="-12" y="-19.5" stroke="none">1</text>
-      <text x="-4"  y="-19.5" stroke="none">3</text>
-      <text x="4"   y="-19.5" stroke="none">5</text>
-      <text x="-12" y="-3.5"  stroke="none">2</text>
-      <text x="-4"  y="-3.5"  stroke="none">4</text>
-      <text x="4"   y="-3.5"  stroke="none">6</text>
-      <text x="13.5" y="-3.5" stroke="none">R</text>
-      <line x1="12" y1="-9.5" x2="15" y2="-8"/>
+      <line x1="-13" y1="-13" x2="13" y2="-13"/>
+      <line x1="-13" y1="-18" x2="-13" y2="-8"/>
+      <line x1="-4.4" y1="-18" x2="-4.4" y2="-8"/>
+      <line x1="4.4"  y1="-18" x2="4.4"  y2="-8"/>
+      <line x1="13"   y1="-13" x2="13"   y2="-8"/>
+      <text x="-13"  y="-19.5" stroke="none">1</text>
+      <text x="-4.4" y="-19.5" stroke="none">3</text>
+      <text x="4.4"  y="-19.5" stroke="none">5</text>
+      <text x="-13"  y="-3.5"  stroke="none">2</text>
+      <text x="-4.4" y="-3.5"  stroke="none">4</text>
+      <text x="4.4"  y="-3.5"  stroke="none">6</text>
+      <text x="13"   y="-3.5"  stroke="none">R</text>
     </g>
     <ellipse cx="-11" cy="-4" rx="9" ry="15" fill="rgba(255,255,255,.10)"/>
   </g>`;
@@ -158,21 +157,21 @@ MSIM.shifter = (function () {
   function constrain(dx, dy) {
     // dentro de uma perna? (decidido pela posição ATUAL da alavanca)
     if (Math.abs(pos.y) > RAIL + 0.02) {
-      const col = Math.round(clamp(pos.x, -1, 2));
-      const yMax = col === -1 ? RAIL : 1;      // ré não tem perna para baixo
-      return { x: col, y: clamp(dy, -1, yMax), col };
+      const col = Math.round(clamp(pos.x, 0, 3));
+      const yMin = col === 3 ? -RAIL : -1;     // ré só tem perna para baixo
+      return { x: col, y: clamp(dy, yMin, 1), col };
     }
 
-    // no corredor do neutro
-    let x = clamp(dx, -1.5, 2.3);
-    if (x < -0.3) x = -0.3 + (x + 0.3) * 0.62; // trava da ré: mola resiste
-    const col = Math.round(clamp(x, -1, 2));
+    // no corredor do neutro (batente esquerdo = coluna da 1ª/2ª)
+    let x = clamp(dx, -0.1, 3.6);
+    if (x > 2.35) x = 2.35 + (x - 2.35) * 0.55; // trava da ré: mola resiste à direita
+    const col = Math.round(clamp(x, 0, 3));
     const dxc = Math.abs(x - col);
 
     let y;
     if (dxc < CAPTURE) {
-      const yMax = col === -1 ? 0.04 : 1;
-      y = clamp(dy, -1, yMax);
+      const yMin = col === 3 ? -0.04 : -1;
+      y = clamp(dy, yMin, 1);
       if (Math.abs(y) > RAIL) x = col;         // entrou na perna: alinha exato
     } else {
       y = clamp(dy, -RAIL, RAIL);              // desalinhado: só desliza no corredor
@@ -293,7 +292,7 @@ MSIM.shifter = (function () {
   function tick(dt) {
     if (!grabbing) {
       const target = engaged !== 0
-        ? { x: colOf(engaged), y: engaged === -1 ? -1 : (engaged % 2 === 1 ? -1 : 1) }
+        ? { x: colOf(engaged), y: engaged === -1 ? 1 : (engaged % 2 === 1 ? -1 : 1) }
         : REST;
       // mola amortecida (peso da alavanca)
       const K = 190, D = 16;
@@ -309,7 +308,7 @@ MSIM.shifter = (function () {
   }
 
   function colOf(g) {
-    if (g === -1) return -1;
+    if (g === -1) return 3;
     return Math.floor((g - 1) / 2);
   }
 

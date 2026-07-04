@@ -28,21 +28,21 @@ câmbio de verdade — e o ronco do V8 respondendo a cada toque no acelerador.
 | Reparar / Reiniciar | `R` |
 | **Trocar de marcha** | **Mouse: clique na manopla, segure e arraste** |
 
-### O câmbio (padrão real da Getrag MT82)
+### O câmbio (6 marchas + ré, igual ao padrão gravado na manopla)
 
 ```
- R   1   3   5
+ 1   3   5
+ |   |   |
+ +---+---+---+   ← corredor do neutro (a mola centra entre 3ª e 4ª)
  |   |   |   |
- ----+---+----   ← corredor do neutro (a mola centra entre 3ª e 4ª)
-     |   |   |
-     2   4   6
+ 2   4   6   R   ← ré: empurre firme à direita (trava) e para baixo
 ```
 
 - A alavanca se move **apenas pelas gates**: corredor do neutro na horizontal,
   pernas verticais para cada marcha, com funil de entrada e paredes.
 - Solte o mouse fora de um engate e a **mola devolve a alavanca ao centro**
   (com o balanço amortecido de uma alavanca de verdade).
-- A **ré tem trava**: exige empurrar firme além da 1ª, com o carro parado e a
+- A **ré tem trava**: exige empurrar firme além da 6ª, com o carro parado e a
   embreagem no fundo — senão é aquele ranger clássico.
 - **Sem embreagem não engata**: o sincronizador bloqueia a alavanca no meio do
   curso e você ouve (e sente, pela vibração) a grinda — a menos que você case o
