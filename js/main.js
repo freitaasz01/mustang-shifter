@@ -91,16 +91,26 @@ window.MSIM = window.MSIM || {};
   /* ---------- laço ---------- */
 
   let last = performance.now();
+  let wasPaused = false;
   function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
 
-    if (entered) pollHeld();
-    P.step(dt);
-    if (MSIM.audio.ready) MSIM.audio.update(P.state, dt);
-    MSIM.hud.update(P.state, dt);
-    MSIM.road.update(P.state, dt);
-    MSIM.shifter.tick(dt);
+    // menu de configuração aberto = jogo pausado (física, áudio e cena congelam)
+    const paused = MSIM.config.isOpen();
+    if (paused !== wasPaused) {
+      wasPaused = paused;
+      MSIM.audio.setPaused(paused);
+    }
+
+    if (!paused) {
+      if (entered) pollHeld();
+      P.step(dt);
+      if (MSIM.audio.ready) MSIM.audio.update(P.state, dt);
+      MSIM.hud.update(P.state, dt);
+      MSIM.road.update(P.state, dt);
+      MSIM.shifter.tick(dt);
+    }
 
     requestAnimationFrame(frame);
   }

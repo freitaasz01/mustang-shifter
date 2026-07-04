@@ -206,7 +206,7 @@ MSIM.physics = (function () {
     let Fext = -0.62 * v * Math.abs(v);              // arrasto aerodinâmico
     if (Math.abs(v) > 0.05) Fext -= Math.sign(v) * 210; // rolamento
     const Fbrake = state.brake * 13500;
-    state.skidding = state.brake > 0.85 && Math.abs(v) > 12;
+    state.skidding = state.brake > 0.92 && Math.abs(v) > 8;
     if (Math.abs(v) > 0.05) {
       Fext -= Math.sign(v) * Math.min(Fbrake, Math.abs(v) * MASS / dt * 0.9);
     }

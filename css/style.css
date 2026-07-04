@@ -98,7 +98,7 @@ html, body {
   text-align: center;
 }
 #ics-clock { color: #cfe2ff; font-size: 1.5vw; letter-spacing: 2px; font-weight: 300; }
-#ics-title { color: #4a90d9; font-size: .62vw; letter-spacing: 3px; margin: 4px 0 9px; min-font-size: 9px; }
+#ics-title { color: #4a90d9; font-size: max(.62vw, 9px); letter-spacing: 3px; margin: 4px 0 9px; }
 #btn-settings {
   width: 100%;
   background: linear-gradient(180deg, #16202f, #0d1420);
